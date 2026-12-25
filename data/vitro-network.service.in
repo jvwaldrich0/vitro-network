@@ -1,0 +1,18 @@
+[Unit]
+Description=Vitro Network: tells when a new device is in your network
+
+[Service]
+Type=dbus
+BusName=@APP_ID@
+# without a network to watch it ends by itself
+ExecStart=@CMAKE_INSTALL_FULL_BINDIR@/vitro-networkd
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+# It only listens to the kernel and speaks to the desktop: it can't open a socket to the network
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryDenyWriteExecute=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

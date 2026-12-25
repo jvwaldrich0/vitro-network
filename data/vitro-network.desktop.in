@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Vitro Network
+Name[es]=Vitro Network
+Name[pt]=Vitro Network
+GenericName=Network analyser
+GenericName[es]=Analizador de red
+GenericName[pt]=Analisador de rede
+Comment=What your computer talks to, and which devices are in your network
+Comment[es]=Con quién habla su equipo y qué dispositivos hay en su red
+Comment[pt]=Com quem o seu computador fala, e quais aparelhos estão na sua rede
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-network
+Icon=@APP_ID@
+Terminal=false
+StartupNotify=true
+StartupWMClass=vitro-network
+Categories=Qt;KDE;System;Monitor;Network;
+Keywords=network;traffic;connections;ports;devices;scanner;lan;ping;vitro;rede;tráfego;conexões;portas;aparelhos;red;tráfico;conexiones;puertos;dispositivos;
+Actions=devices;
+
+[Desktop Action devices]
+Name=Devices in the network
+Name[es]=Dispositivos en la red
+Name[pt]=Aparelhos na rede
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/vitro-network --page devices

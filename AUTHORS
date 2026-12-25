@@ -1,0 +1,9 @@
+Joao V. Waldrich <contact@waldrich.lu>
+
+The look and the window come from the other Vitro apps, by the same author.
+Glyphs from Material Symbols, by Google (Apache-2.0, see LICENSES/material-symbols.txt)
+The makers of devices come from the hardware database of systemd (hwdb, made of the public lists of the IEEE), which is read on
+your computer and isn't part of this.
+Used as libraries: Qt (LGPL-3.0), KWindowSystem and KConfig (KDE, LGPL-2.1-or-later) and libsystemd (LGPL-2.1-or-later).
+
+What the app does was compared with Sniffnet (MIT or Apache-2.0) and Angry IP Scanner (GPL-2.0). No code of them is here.
