@@ -108,7 +108,7 @@ systemctl --user status vitro-network.service
 | `F5` | Look for devices, or measure the connection |
 | `Ctrl+F` | Search |
 | Arrows, `Enter` | Go through a list, open a line |
-| `Menu` | What can be done with it |
+| `Menu` | What can be done with a device |
 | `F2` | Give a device a name |
 | `Escape` | Close, back |
 
