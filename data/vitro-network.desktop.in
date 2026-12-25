@@ -14,7 +14,7 @@ Icon=@APP_ID@
 Terminal=false
 StartupNotify=true
 StartupWMClass=vitro-network
-Categories=Qt;KDE;System;Monitor;Network;
+Categories=Qt;KDE;Network;
 Keywords=network;traffic;connections;ports;devices;scanner;lan;ping;vitro;rede;tráfego;conexões;portas;aparelhos;red;tráfico;conexiones;puertos;dispositivos;
 Actions=devices;
 

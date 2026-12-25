@@ -73,10 +73,10 @@ Twenty pings to the router and twenty to `1.1.1.1`, and five questions to your D
 | | |
 |---|---|
 | The window appears | 0.11 to 0.14 s |
-| Memory | 46 MB, half of it shared with other Qt programs |
+| Memory | 47 MB, half of it shared with other Qt programs, and 57 MB with 10,000 connections |
 | Processor, window open | 1 % of one core, and 2 % with 10,000 connections |
 | Processor, minimized | none |
-| The service, when you turn it on | 9 MB, and it sleeps until the kernel has news |
+| The service, when you turn it on | 11 MB, and it sleeps until the kernel has news |
 | Looking through 254 addresses | 12 s |
 
 ## Install
