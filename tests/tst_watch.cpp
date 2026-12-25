@@ -184,6 +184,18 @@ private Q_SLOTS:
         QCOMPARE(m_bell.notices.size(), 0);
         QCOMPARE(Book::read().networks[0].devices.size(), 1);
         QCOMPARE(QJsonDocument::fromJson(watch.State().toUtf8())[u"watching"_s].toArray().size(), 0);
+        // this one is known, but only the other one is to be watched
+        QVERIFY(Book::change([&](Book &book) {
+            auto here = book.networks[0];
+            here.key.replace(0, 12, QString::fromLatin1(RouterMac.toHex()));
+            here.watch = false;
+            book.networks << here;
+        }));
+        QTest::qWait(400);
+        net.knock("192.168.77.21", LampMac);
+        QTest::qWait(500);
+        QCOMPARE(m_bell.notices.size(), 0);
+        QCOMPARE(QJsonDocument::fromJson(watch.State().toUtf8())[u"watching"_s].toArray().size(), 0);
     }
 
     void turnedOff() // while it runs
@@ -201,20 +213,21 @@ private Q_SLOTS:
         QCOMPARE(Book::read().networks[0].devices.size(), 1);
     }
 
-    void manyMadeUp() // somebody floods the table of the kernel with inventions
+    void manyMadeUp() // somebody floods the table with inventions; not the real one, that all namespaces share with the computer
     {
         LAB_NET(net, "192.168.77.10", "255.255.255.0", "192.168.77.1")
         settle(net, true);
         Watch watch(Quick, nullptr);
         QVERIFY(watch.start());
+        auto one = Kernel::neighbours().value(0);
+        QCOMPARE(one.ip.text(), u"192.168.77.1"_s);
         for (int i = 0; i < 4000; ++i) {
-            const QByteArray one = QByteArray::fromHex("b827eb") + char(2) + char(i >> 8) + char(i);
-            net.knock(("192.168.77." + QByteArray::number(20 + i % 200)).constData(), one);
+            one.mac = QByteArray::fromHex("b827eb") + char(2) + char(i >> 8) + char(i);
+            watch.meet({one});
         }
-        QTest::qWait(1000);
-        QVERIFY(m_bell.notices.size() <= 1);
-        QVERIFY(Book::read().networks[0].devices.size() <= Book::MostDevices);
-        QVERIFY(QJsonDocument::fromJson(watch.State().toUtf8())[u"fresh"_s].toArray().size() <= 50);
+        QTRY_COMPARE(m_bell.notices.size(), 1);
+        QCOMPARE(Book::read().networks[0].devices.size(), 501); // with the router
+        QCOMPARE(QJsonDocument::fromJson(watch.State().toUtf8())[u"fresh"_s].toArray().size(), 50);
     }
 
     void service() // the program itself, as systemd starts it

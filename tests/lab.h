@@ -108,7 +108,7 @@ inline void route(const char *gateway, bool add = true)
 }
 
 struct Packet {
-    QByteArray from; // address of hardware
+    QByteArray from, to; // addresses of hardware
     quint16 kind = 0; // 0x0806 is ARP
     quint32 source = 0, target = 0;
     int protocol = 0, ttl = 0, sourcePort = 0, port = 0, flags = 0;
@@ -243,6 +243,7 @@ private:
     {
         Packet p;
         p.from = frame.sliced(6, 6);
+        p.to = frame.first(6);
         p.kind = two(frame, 12);
         p.at = m_clock.elapsed();
         const QByteArray body = frame.sliced(14);

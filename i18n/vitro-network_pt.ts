@@ -4,7 +4,7 @@
 <context>
     <name>AskSheet</name>
     <message>
-        <location filename="../qml/AskSheet.qml" line="60"/>
+        <location filename="../qml/AskSheet.qml" line="62"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
@@ -60,14 +60,17 @@
         <translation>contêiner</translation>
     </message>
     <message>
-        <location filename="../qml/DevicesPage.qml" line="31"/>
         <source>This isn&apos;t the network of a cable or of Wi-Fi, but of %1.</source>
-        <translation>Esta não é a rede de um cabo nem de um Wi-Fi, e sim de %1.</translation>
     </message>
     <message>
         <location filename="../qml/DevicesPage.qml" line="31"/>
         <source>This Wi-Fi has no password, so it looks like a public one.</source>
         <translation>Este Wi-Fi não tem senha, então parece público.</translation>
+    </message>
+    <message>
+        <location filename="../qml/DevicesPage.qml" line="31"/>
+        <source>This isn&apos;t the network of a cable or of Wi-Fi: %1.</source>
+        <translation>Esta não é a rede de um cabo nem de um Wi-Fi: %1.</translation>
     </message>
     <message>
         <location filename="../qml/DevicesPage.qml" line="32"/>
@@ -854,12 +857,12 @@ Celulares escondem o endereço real e o trocam de vez em quando. Deles, o aviso 
 <context>
     <name>Trace</name>
     <message>
-        <location filename="../qml/Trace.qml" line="41"/>
+        <location filename="../qml/Trace.qml" line="42"/>
         <source>%1 ago</source>
         <translation>há %1</translation>
     </message>
     <message>
-        <location filename="../qml/Trace.qml" line="41"/>
+        <location filename="../qml/Trace.qml" line="42"/>
         <source>now</source>
         <translation>agora</translation>
     </message>

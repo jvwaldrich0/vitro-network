@@ -62,6 +62,15 @@ class TestDevices : public QObject
 {
     Q_OBJECT
 
+public:
+    explicit TestDevices(bool cable)
+        : m_cable(cable)
+    {
+    }
+
+private:
+    bool m_cable;
+
 private Q_SLOTS:
     void init()
     {
@@ -143,7 +152,13 @@ private Q_SLOTS:
         QVERIFY(names > 0);
         for (const int times : std::as_const(asked))
             QVERIFY(times <= 2);
-        QVERIFY(packets.constLast().at - packets.constFirst().at >= 29 * 15);
+        QHash<quint32, qint64> first;
+        for (const auto &p : packets)
+            if (p.kind == 0x0806 && !first.contains(p.target))
+                first.insert(p.target, p.at);
+        QCOMPARE(first.size(), 29);
+        const auto [early, late] = std::ranges::minmax(first.values());
+        QVERIFY2(late - early >= 28 * 14, QByteArray::number(late - early));
     }
 
     void bigNetwork()
@@ -198,10 +213,16 @@ private Q_SLOTS:
         const Network network = here();
         auto run = QtConcurrent::run([&] { return Probe::devices(network, false); });
         QTRY_VERIFY(net.packets().size() > 20);
+        const QByteArray foreign = QByteArray::fromHex("b827eb0000ff");
+        net.add("192.168.50.1", {.mac = foreign});
         Lab::set("lab0", "192.168.50.10", "255.255.255.0"); // as when it changes to another Wi-Fi
+        Lab::route("192.168.50.1");
         QTRY_VERIFY_WITH_TIMEOUT(run.isFinished(), 2000);
         QCOMPARE(run.result().trouble, u"moved"_s);
         QCOMPARE(run.result().devices.size(), 0);
+        const auto late = net.packets();
+        for (const auto &p : late) // nothing of the old one went out through the new router
+            QVERIFY(p.kind == 0x0806 || p.to != foreign);
         net.clear();
         QTest::qWait(300);
         QCOMPARE(Probe::devices(network, false).trouble, u"moved"_s); // and it doesn't begin again
@@ -284,6 +305,39 @@ private Q_SLOTS:
         QCOMPARE(greetings.size(), Probe::usual().size());
         for (auto it = greetings.cbegin(); it != greetings.cend(); ++it)
             QVERIFY2(it.value() <= (silent.contains(it.key()) ? 3 : 1), QByteArray::number(it.key()));
+    }
+
+    void fewAtOnce()
+    {
+        LAB_NET(net, "192.168.77.10", "255.255.255.224", "192.168.77.1")
+        net.add("192.168.77.20", {.mac = LampMac, .silent = QSet<int>(Probe::usual().cbegin(), Probe::usual().cend())});
+        const Network network = here();
+        Probe::Stop stop = false;
+        auto run = QtConcurrent::run([&] { return Probe::ports(network, LampMac, Ip::parse(u"192.168.77.20"_s), stop); });
+        QTest::qWait(1000); // the first ones are still waiting
+        stop = true;
+        QTRY_VERIFY_WITH_TIMEOUT(run.isFinished(), 500);
+        QCOMPARE(run.result().trouble, u"stopped"_s);
+        QSet<int> tried;
+        const auto packets = net.packets();
+        for (const auto &p : packets)
+            if (p.protocol == 6)
+                tried << p.port;
+        QCOMPARE(tried.size(), 8);
+    }
+
+    void onlyThatInterface() // two networks with the same addresses: what is asked for in one doesn't go to the other
+    {
+        LAB_NET(net, "192.168.88.12", "255.255.0.0")
+        if (!m_cable)
+            QSKIP("no cable between two networks can be made here (veth)");
+        Lab::set("lab1", nullptr, nullptr, true); // 192.168.88.0/24, which the kernel prefers
+        net.add("192.168.88.20", {.mac = LampMac});
+        const auto found = Probe::devices(here(), false);
+        const auto answer = Probe::ports(here(), LampMac, Ip::parse(u"192.168.88.20"_s), false);
+        Lab::set("lab1", nullptr, nullptr, false);
+        QCOMPARE(ips(found), QStringList{u"192.168.88.20"_s}); // and not 192.168.88.1, at the end of the cable
+        QCOMPARE(answer.ports.size(), Probe::usual().size());
     }
 
     void portsOfAnother_data()
@@ -432,5 +486,18 @@ private Q_SLOTS:
     }
 };
 
-LAB_MAIN(TestDevices, QGuiApplication)
+int main(int argc, char **argv)
+{
+    Lab::enter();
+    const bool cable = Lab::second();
+    if (cable)
+        Lab::set("lab1", nullptr, nullptr, false); // only one test needs it
+    else if (Lab::trouble.contains("veth"))
+        Lab::trouble.clear();
+    QTemporaryDir home;
+    Lab::settle(home.path().toLocal8Bit());
+    QGuiApplication app(argc, argv);
+    TestDevices test(cable);
+    return QTest::qExec(&test, argc, argv);
+}
 #include "tst_devices.moc"

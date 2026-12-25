@@ -52,8 +52,8 @@ const Line lines[]{
     {Studio, "192.0.2.15", 443, 4e3, 7.4e5, 24100}, {Studio, "192.0.2.15", 443, 900, 2.1e5, 24600},
     {Mail, "198.51.100.25", 993, 300, 90, 28000}, {Mail, "198.51.100.25", 993, 0, 0, 28400},
     {Chat, "203.0.113.150", 443, 1.8e3, 700, 39000},
-    {Rsync, "192.168.1.30", 22, 2.4e4, 1.35e6, 900},
-    {Connect, "192.168.1.42", 1716, 60, 40, 5200},
+    {Rsync, "192.168.77.30", 22, 2.4e4, 1.35e6, 900},
+    {Connect, "192.168.77.42", 1716, 60, 40, 5200},
     {Root, "192.0.2.123", 443, 0, 0, 30000},
 };
 struct Open {
@@ -74,7 +74,7 @@ struct Thing {
     QList<int> open;
     const char *six = nullptr;
 };
-const QList<Thing> things{{"9c3dcf4a1001", "192.168.1.1", "router", 1.4, {53, 80, 443}, "fe80::9e3d:cfff:fe4a:1001"}, {"001132a51c30", "192.168.1.30", "attic-nas", 0.8, {22, 80, 139, 443, 445, 5000, 5001, 32400}}, {"b827eb7d2215", "192.168.1.31", "pi-garden", 2.6, {22, 8123}}, {"5caafd100142", "192.168.1.35", "Sonos-Kitchen", 6.1, {1400, 1443}}, {"3c2af4112233", "192.168.1.36", "printer", 9.8, {80, 443, 515, 631, 9100}}, {"da64bc77e142", "192.168.1.42", "Anas-Phone", 48, {}}, {"8c79f5a0b044", "192.168.1.44", "Living-Room-TV", 12, {7000, 8008, 8009, 8080}}, {"ecfabc55e750", "192.168.1.50", "", 31, {80}}, {"8e10aa310b57", "192.168.1.57", "", -1, {}}};
+const QList<Thing> things{{"9c3dcf4a1001", "192.168.77.1", "router", 1.4, {53, 80, 443}, "fe80::9e3d:cfff:fe4a:1001"}, {"001132a51c30", "192.168.77.30", "attic-nas", 0.8, {22, 80, 139, 443, 445, 5000, 5001, 32400}}, {"b827eb7d2215", "192.168.77.31", "pi-garden", 2.6, {22, 8123}}, {"5caafd100142", "192.168.77.35", "Sonos-Kitchen", 6.1, {1400, 1443}}, {"3c2af4112233", "192.168.77.36", "printer", 9.8, {80, 443, 515, 631, 9100}}, {"da64bc77e142", "192.168.77.42", "Anas-Phone", 48, {}}, {"8c79f5a0b044", "192.168.77.44", "Living-Room-TV", 12, {7000, 8008, 8009, 8080}}, {"ecfabc55e750", "192.168.77.50", "", 31, {80}}, {"8e10aa310b57", "192.168.77.57", "", -1, {}}};
 }
 
 QList<Kernel::Link> Kernel::links()
@@ -88,9 +88,9 @@ QList<Kernel::Link> Kernel::links()
     }
     return {{.index = 1, .name = u"lo"_s, .up = true, .loop = true}, {.index = 2, .name = u"wlan0"_s, .mac = hex("8cb87ea1b2c3"), .ether = true, .up = true, .received = quint64(down * 1.04 + 3e4 * t), .sent = quint64(up * 1.05 + 1e4 * t)}, {.index = 3, .name = u"virbr0"_s, .kind = "bridge", .ether = true, .up = true}};
 }
-QList<Kernel::Address> Kernel::addresses() { return {{1, Ip::parse(u"127.0.0.1"_s), 8}, {2, Ip::parse(u"192.168.1.24"_s), 24}, {3, Ip::parse(u"192.168.122.1"_s), 24}}; }
-QList<Kernel::Gateway> Kernel::gateways() { return {{2, Ip::parse(u"192.168.1.1"_s), 600}}; }
-QList<Kernel::Neighbour> Kernel::neighbours(int) { return {{2, Ip::parse(u"192.168.1.1"_s), hex(things[0].mac), true, false}}; }
+QList<Kernel::Address> Kernel::addresses() { return {{1, Ip::parse(u"127.0.0.1"_s), 8}, {2, Ip::parse(u"192.168.77.24"_s), 24}, {3, Ip::parse(u"192.168.122.1"_s), 24}}; }
+QList<Kernel::Gateway> Kernel::gateways() { return {{2, Ip::parse(u"192.168.77.1"_s), 600}}; }
+QList<Kernel::Neighbour> Kernel::neighbours(int) { return {{2, Ip::parse(u"192.168.77.1"_s), hex(things[0].mac), true, false}}; }
 QList<Kernel::Neighbour> Kernel::readNeighbours(const QByteArray &) { return {}; }
 
 bool Kernel::sockets(QList<Socket> &out)
@@ -100,7 +100,7 @@ bool Kernel::sockets(QList<Socket> &out)
     for (const auto &line : lines) {
         const Ip peer = Ip::parse(QString::fromLatin1(line.ip));
         const double way = wave(t, int(number));
-        out << Socket{.kind = line.udp ? Socket::Udp : Socket::Tcp, .own = Ip::parse(peer.six ? u"2001:db8:77::24"_s : u"192.168.1.24"_s), .peer = peer, .ownPort = quint16(40000 + number * 7), .peerPort = quint16(line.port), .user = line.app == Root ? 0u : 1000u, .inode = number * 16 + quint32(line.app), .cookie = number, .received = line.udp ? -1 : qint64(line.down * way), .sent = line.udp ? -1 : qint64(line.up * way), .delay = line.delay};
+        out << Socket{.kind = line.udp ? Socket::Udp : Socket::Tcp, .own = Ip::parse(peer.six ? u"2001:db8:77::24"_s : u"192.168.77.24"_s), .peer = peer, .ownPort = quint16(40000 + number * 7), .peerPort = quint16(line.port), .user = line.app == Root ? 0u : 1000u, .inode = number * 16 + quint32(line.app), .cookie = number, .received = line.udp ? -1 : qint64(line.down * way), .sent = line.udp ? -1 : qint64(line.up * way), .delay = line.delay};
         ++number;
     }
     for (const auto &door : doors) {
@@ -177,7 +177,7 @@ Probe::Quality Probe::quality(const Stop &stop, const std::function<void(double)
     for (int i = 0; i < 40 && !stop; ++i, QThread::msleep(25))
         if (step)
             step(i / 40.0);
-    const Ip router = Ip::parse(u"192.168.1.1"_s);
+    const Ip router = Ip::parse(u"192.168.77.1"_s);
     return {{}, {router, 20, 20, 1.1, 1.6, 4.2, 0.4}, {Ip::parse(u"1.1.1.1"_s), 20, 20, 9.8, 11.3, 19.6, 1.2}, router, 5, 5, 13.4, 1.8};
 }
 

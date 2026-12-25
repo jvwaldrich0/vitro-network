@@ -146,8 +146,12 @@ private Q_SLOTS:
         // it came and went between two readings: counted, but whose it was isn't invented
         Traffic later;
         later.read(1000);
-        later.read(1300); // what ended before the window comes until here
-        QVERIFY(sum(later, u"totalDown"_s) <= 10); // the ends themselves
+        const int early = Lab::dial("192.0.2.50");
+        QVERIFY(Lab::exchange(early, 1000, 300'000));
+        close(early);
+        QTest::qWait(100);
+        later.read(1300); // until here it can also have ended before the window came, with all that it had: not counted
+        QVERIFY2(sum(later, u"totalDown"_s) <= 20, QByteArray::number(sum(later, u"totalDown"_s)));
         const int quick = Lab::dial("192.0.2.50");
         QVERIFY(Lab::exchange(quick, 1000, 400'000));
         close(quick);
@@ -182,7 +186,7 @@ private Q_SLOTS:
         const auto addresses = Kernel::addresses();
         const auto place = [&](const QString &ip) { return Traffic::where(Ip::parse(ip), links, addresses); };
         QCOMPARE(place(u"192.168.88.10"_s), Traffic::Self);
-        QCOMPARE(place(u"192.168.1.5"_s), Traffic::Private);
+        QCOMPARE(place(u"192.168.5.5"_s), Traffic::Private);
         QCOMPARE(place(u"100.100.1.1"_s), Traffic::Private);
         QCOMPARE(place(u"fe80::1"_s), Traffic::Private);
         QCOMPARE(place(u"fd12::1"_s), Traffic::Private);

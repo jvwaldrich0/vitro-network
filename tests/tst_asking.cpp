@@ -109,7 +109,7 @@ private Q_SLOTS:
     {
         QCOMPARE(Ip::parse(u"::ffff:192.0.2.1"_s), Ip::parse(u"192.0.2.1"_s));
         QVERIFY(Ip::parse(u"127.4.5.6"_s).loopback() && Ip::parse(u"::1"_s).loopback());
-        QVERIFY(Ip::parse(u"no"_s).any() && Ip::parse(u"192.168.1.0/24"_s).any());
+        QVERIFY(Ip::parse(u"no"_s).any() && Ip::parse(u"192.168.5.0/24"_s).any());
         QVERIFY(Ip::parse(u"192.168.77.20"_s).within(Ip::parse(u"192.168.77.1"_s), 27));
         QVERIFY(!Ip::parse(u"192.168.77.33"_s).within(Ip::parse(u"192.168.77.1"_s), 27));
         QVERIFY(!Ip::parse(u"2001:db8::1"_s).within(Ip::parse(u"192.168.77.1"_s), 0));

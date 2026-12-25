@@ -61,6 +61,7 @@ class Desk : public QObject
     Q_PROPERTY(QString work READ work NOTIFY workChanged) // "", "devices", "ports" or "quality"
     Q_PROPERTY(double progress READ progress NOTIFY progressed)
     Q_PROPERTY(QVariantMap ports READ ports NOTIFY portsChanged) // by address of hardware
+    Q_PROPERTY(int usual READ usual CONSTANT) // how many ports are tried
     Q_PROPERTY(QVariantMap quality READ quality NOTIFY qualityChanged)
 
 public:
@@ -92,6 +93,7 @@ public:
     QString work() const { return m_work; }
     double progress() const { return m_progress; }
     QVariantMap ports() const { return m_ports; }
+    int usual() const { return int(Probe::usual().size()); }
     QVariantMap quality() const { return m_quality; }
 
     Q_INVOKABLE void sortBy(const QString &column);

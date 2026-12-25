@@ -233,7 +233,7 @@ Traffic::View Traffic::view(const Want &want) const
     QHash<QString, Line> lines;
     for (const Door &door : m_doors) {
         const Kernel::Socket &s = door.socket;
-        int reach = s.own.any() || s.own.group() ? Internet : where(s.own, m_links, m_addresses);
+        int reach = where(s.own, m_links, m_addresses); // 0.0.0.0 and :: count as Internet
         if (reach == Self && !s.own.loopback()) { // bound to one of the own addresses: whoever reaches that one
             reach = Internet;
             for (const auto &address : m_addresses)

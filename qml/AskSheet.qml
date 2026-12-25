@@ -10,12 +10,14 @@ Sheet {
     z: 40
     light: true
     cardWidth: 420
+    readonly property bool doubt: glyph === "warning" // Enter alone isn't a yes
+    first: doubt ? no : null
     onDismissed: app.rest()
     function ask(title, text, answers, glyph) {
         sheet.title = title;
         sheet.text = text;
-        sheet.answers = answers;
         sheet.glyph = glyph ?? "";
+        sheet.answers = answers;
         open = true;
     }
     Text { visible: text !== ""; width: parent.width; wrapMode: Text.Wrap; lineHeight: 1.12; text: sheet.text; textFormat: Text.PlainText; color: Theme.dim; font.pixelSize: 13 }
@@ -34,7 +36,7 @@ Sheet {
             border.width: activeFocus ? 2 : 0
             border.color: Theme.accent
             activeFocusOnTab: true
-            Component.onCompleted: if (index === 0) Qt.callLater(() => answer?.forceActiveFocus())
+            Component.onCompleted: if (index === 0 && !sheet.doubt) Qt.callLater(() => answer?.forceActiveFocus())
             Accessible.role: Accessible.Button
             Accessible.name: modelData.name
             Accessible.description: modelData.note ?? ""
@@ -57,5 +59,5 @@ Sheet {
             MouseArea { id: area; anchors.fill: parent; hoverEnabled: true; onClicked: answer.choose() }
         }
     }
-    buttons: PillButton { text: qsTr("Cancel"); onClicked: sheet.dismiss() }
+    buttons: PillButton { id: no; text: qsTr("Cancel"); onClicked: sheet.dismiss() }
 }

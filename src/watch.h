@@ -47,6 +47,7 @@ private Q_SLOTS:
     void closed(uint number, uint reason);
 
 private:
+    friend class TestWatch;
     void hear();
     void look(); // which networks is it in now
     void meet(const QList<Kernel::Neighbour> &neighbours);

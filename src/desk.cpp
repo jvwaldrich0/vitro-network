@@ -192,7 +192,7 @@ QVariantList Desk::networks() const
     QVariantList out;
     for (const Network &n : m_networks) {
         const auto *mine = m_book.find(n.key());
-        out << QVariantMap{{u"name"_s, n.label.isEmpty() ? n.interface : n.label}, {u"interface"_s, n.interface}, {u"kind"_s, QString::fromLatin1(n.kind)}, {u"hardware"_s, n.hardware()}, {u"own"_s, n.own.text()}, {u"range"_s, n.range()}, {u"gateway"_s, n.gateway.any() ? QString() : n.gateway.text()}, {u"wifi"_s, n.wifi}, {u"open"_s, n.open}, {u"refused"_s, n.refused()}, {u"cut"_s, n.refused().isEmpty() && n.cut()}, {u"count"_s, n.refused().isEmpty() ? int(n.last() - n.first() + 1) : 0}, {u"mine"_s, mine != nullptr}, {u"watch"_s, mine && mine->watch}, {u"sure"_s, !n.key().isEmpty()}};
+        out << QVariantMap{{u"name"_s, n.label.isEmpty() ? n.interface : n.label}, {u"interface"_s, n.interface}, {u"kind"_s, QString::fromLatin1(n.kind)}, {u"hardware"_s, n.hardware()}, {u"own"_s, n.own.text()}, {u"range"_s, n.range()}, {u"gateway"_s, n.gateway.any() ? QString() : n.gateway.text()}, {u"wifi"_s, n.wifi}, {u"open"_s, n.open}, {u"refused"_s, n.refused()}, {u"cut"_s, n.refused().isEmpty() && n.cut()}, {u"count"_s, n.refused().isEmpty() ? int(n.last() - n.first()) : 0}, {u"mine"_s, mine != nullptr}, {u"watch"_s, mine && mine->watch}, {u"sure"_s, !n.key().isEmpty()}};
     }
     return out;
 }

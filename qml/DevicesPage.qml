@@ -28,7 +28,7 @@ Item {
             return;
         if (here.mine)
             return desk.look(true);
-        const doubt = !here.hardware ? qsTr("This isn't the network of a cable or of Wi-Fi, but of %1.").arg(kind(here)) + "\n\n" : here.open ? qsTr("This Wi-Fi has no password, so it looks like a public one.") + "\n\n" : "";
+        const doubt = (!here.hardware ? qsTr("This isn't the network of a cable or of Wi-Fi: %1.").arg(kind(here)) + "\n\n" : "") + (here.open ? qsTr("This Wi-Fi has no password, so it looks like a public one.") + "\n\n" : "");
         app.ask(qsTr("Is “%1” your network?").arg(here.name), doubt + qsTr("Looking for devices asks each address of the network whether somebody is there. In the network of somebody else, such as at work, in a hotel or a café, that may not be allowed. Only do it where you are the owner, or were told that you may."),
             [{ name: qsTr("Yes, it is mine"), note: qsTr("Remember it, with its devices"), glyph: "check", act: () => desk.look(true) }, { name: qsTr("Not mine, but I may"), note: qsTr("Only this time, and nothing is kept"), glyph: "history", act: () => desk.look(false) }], here.open || !here.hardware ? "warning" : "lan");
     }
@@ -38,7 +38,7 @@ Item {
         app.ask(qsTr("Tell you about new devices?"), qsTr("A small service listens to the table of neighbours that Linux keeps anyway. It sends nothing. So it notices a new device when that one talks to this computer, or this computer to it, and never hears of one that keeps to itself. Looking for devices finds those.\n\nPhones hide their real address and change it now and then. Such ones are told at most once a day."), [{ name: qsTr("Tell me"), glyph: "notifications", act: () => desk.setWatch(true) }], "notifications");
     }
     function tryPorts(item) {
-        app.ask(qsTr("Look for open ports of %1?").arg(Say.device(item)), qsTr("It tries to connect to the %1 most usual ports and hangs up at once, without sending anything. The device can note that in its log. Only do it with a device that is yours.").arg(70), [{ name: qsTr("Look"), glyph: "search", act: () => { opened = item.mac; desk.tryPorts(item.mac); } }], "lock");
+        app.ask(qsTr("Look for open ports of %1?").arg(Say.device(item)), qsTr("It tries to connect to the %1 most usual ports and hangs up at once, without sending anything. The device can note that in its log. Only do it with a device that is yours.").arg(desk.usual), [{ name: qsTr("Look"), glyph: "search", act: () => { opened = item.mac; desk.tryPorts(item.mac); } }], "lock");
     }
     function menu(item, at) {
         if (item.self)
