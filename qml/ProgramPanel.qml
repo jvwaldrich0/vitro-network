@@ -73,7 +73,7 @@ Rectangle {
                 anchors { left: mark.right; leftMargin: 9; right: speeds.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 spacing: 1
                 Text { width: parent.width; elide: row.name.length > 1 ? Text.ElideLeft : Text.ElideRight; text: row.name.length > 1 ? row.name : row.item.ip; textFormat: Text.PlainText; color: Theme.text; font { pixelSize: 12; features: ({ "tnum": 1 }) } }
-                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.dim; font { pixelSize: 11; features: ({ "tnum": 1 }) } text: [(row.item.udp ? "UDP " : "TCP ") + row.item.port + (row.item.service ? " " + row.item.service : ""), row.item.delay >= 0 ? Say.ms(row.item.delay) : "", row.item.process].filter(t => t).join("  ·  ") }
+                Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; color: Theme.dim; font { pixelSize: 11; features: ({ "tnum": 1 }) } text: [(row.item.udp ? "UDP " : "TCP ") + row.item.port + (row.item.service ? " " + row.item.service : ""), row.item.delay >= 0 ? Say.ms(row.item.delay) : "", row.item.process.toLowerCase() !== (panel.it.name ?? "").toLowerCase() ? row.item.process : ""].filter(t => t).join("  ·  ") }
             }
             Column {
                 id: speeds

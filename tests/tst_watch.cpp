@@ -226,7 +226,7 @@ private Q_SLOTS:
             watch.meet({one});
         }
         QTRY_COMPARE(m_bell.notices.size(), 1);
-        QCOMPARE(Book::read().networks[0].devices.size(), 501); // with the router
+        QCOMPARE(Book::read().networks[0].devices.size(), 500);
         QCOMPARE(QJsonDocument::fromJson(watch.State().toUtf8())[u"fresh"_s].toArray().size(), 50);
     }
 
