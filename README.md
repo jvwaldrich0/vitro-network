@@ -66,6 +66,7 @@ Twenty pings to the router and twenty to `1.1.1.1`, and five questions to your D
 - **Blocking programs or ports** is the job of a firewall.
 - **Wi-Fi, VPN and addresses** stay in the settings of Plasma.
 - **Processor, memory and disks** are in [Vitro Monitor](https://github.com/jvwaldrich0/vitro-monitor).
+- Countries and owners of addresses, warnings when a program uses much, lists as a file, and scans of other networks. [Sniffnet](https://sniffnet.net) and [Angry IP Scanner](https://angryip.org) have them.
 - A history of days or months. The totals count from when the window opened, and each connection has its own since it began.
 
 ## How fast, how light
