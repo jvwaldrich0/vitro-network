@@ -3,6 +3,8 @@
 #include "text.h"
 
 #include <QClipboard>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QDateTime>
 #include <QGuiApplication>
 #include <QLocale>
@@ -400,6 +402,13 @@ void Desk::forget()
         return;
     const QString key = here->key();
     change([&](Book &book) { book.networks.removeIf([&](const auto &n) { return n.key == key; }); });
+}
+
+void Desk::seen()
+{
+    auto call = QDBusMessage::createMethodCall(QStringLiteral(APP_ID), u"/Network"_s, QStringLiteral(APP_ID), u"Seen"_s);
+    call.setAutoStartService(false);
+    QDBusConnection::sessionBus().send(call);
 }
 
 void Desk::setWatch(bool on)

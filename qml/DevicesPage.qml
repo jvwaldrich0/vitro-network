@@ -12,9 +12,13 @@ Item {
     readonly property bool may: here !== null && here.refused === ""
     property string opened // the address of hardware of the open one
     readonly property bool wide: width > 560
-    onVisibleChanged: if (visible) desk.readNetworks()
-    Component.onCompleted: desk.readNetworks()
-    Connections { target: page.app; function onActiveChanged() { if (page.app.active && page.visible && page.desk.work === "") page.desk.readNetworks(); } }
+    function come() {
+        desk.readNetworks();
+        desk.seen();
+    }
+    onVisibleChanged: if (visible) come()
+    Component.onCompleted: come()
+    Connections { target: page.app; function onActiveChanged() { if (page.app.active && page.visible && page.desk.work === "") page.come(); } }
 
     readonly property var refusals: ({ tunnel: qsTr("A VPN has no neighbours that could be found this way."), "public": qsTr("This network has public addresses, so its neighbours aren't yours to look for."), alone: qsTr("Its size leaves no room for a search.") })
     readonly property var troubles: ({ moved: qsTr("The network changed in the middle of it, so nothing was kept."), denied: qsTr("The system doesn't let programs ask for devices.") })

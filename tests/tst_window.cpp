@@ -120,6 +120,18 @@ QByteArray told() // to systemctl
 }
 }
 
+class Service : public QObject
+{
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "io.github.jvwaldrich0.VitroNetwork")
+
+public:
+    int seen = 0;
+
+public Q_SLOTS:
+    Q_SCRIPTABLE void Seen() { ++seen; }
+};
+
 class TestWindow : public QObject
 {
     Q_OBJECT
@@ -194,6 +206,23 @@ private Q_SLOTS:
         QVERIFY(!g.button(u"Tell me when a new device appears"_s)); // only in one's own network
         QVERIFY(g.click(u"Look for devices"_s)); // it asks again: nothing was kept
         QTRY_VERIFY(g.asking());
+    }
+
+    void seenThere() // who opens the devices has seen the new ones; the service hears it
+    {
+        auto bus = QDBusConnection::sessionBus();
+        if (!bus.isConnected())
+            QSKIP("there is no session bus: run it with dbus-run-session");
+        LAB_NET(net, "192.168.77.10", "255.255.255.248", "192.168.77.9")
+        Service service;
+        QVERIFY(bus.registerObject(u"/Network"_s, &service, QDBusConnection::ExportScriptableContents) && bus.registerService(QStringLiteral(APP_ID)));
+        Glass g;
+        g.go(u"traffic"_s);
+        QTest::qWait(300);
+        QCOMPARE(service.seen, 0);
+        g.go(u"devices"_s);
+        QTRY_VERIFY(service.seen > 0);
+        bus.unregisterService(QStringLiteral(APP_ID));
     }
 
     void own()

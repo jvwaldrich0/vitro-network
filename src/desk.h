@@ -107,6 +107,7 @@ public:
     Q_INVOKABLE void rename(const QString &mac, const QString &name);
     Q_INVOKABLE void forget(); // the chosen network and its devices
     Q_INVOKABLE void setWatch(bool on);
+    Q_INVOKABLE void seen(); // the devices are on the screen: the service needn't point at them any more
     Q_INVOKABLE void copy(const QString &text) const;
     Q_INVOKABLE QString when(double at) const;
 
